@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>КИНО</title>
+  <style>
+:root{
+  --bg: #0b0b0b;
+  --panel: #111;
+  --accent: #f0c000;
+  --accent-2: #ff4444;
+  --muted: #bdbdbd;
+  --glass: rgba(255,255,255,0.03);
+  --radius: 12px;
+  --gap: 18px;
+  --max-width: 1200px;
+  --font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%; margin:0; font-family:var(--font-family); background:linear-gradient(180deg,#0b0b0b,#141414); color:#fff; -webkit-font-smoothing:antialiased}
+a{color:inherit}
+.container{max-width:var(--max-width); margin:18px auto; padding:0 16px}
+
+.header{display:flex; align-items:center; justify-content:space-between; gap:12px; background:linear-gradient(90deg,var(--accent),#e4b800); padding:12px 18px; border-radius:var(--radius); box-shadow:0 8px 30px rgba(240,192,0,0.07)}
+.brand{display:flex; align-items:center; gap:12px}
+.logo-dot{width:14px; height:14px; border-radius:50%; background:var(--accent-2); box-shadow:0 0 8px rgba(255,68,68,0.35)}
+.brand-title{font-weight:800; text-transform:uppercase; color:#050505; letter-spacing:1px}
+.brand-sub{font-size:12px; color:#070707}
+
+.top-nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.top-nav a,
+.drop-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  color: #050505;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.top-nav a:hover,
+.drop-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Контейнер выпадающего меню */
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+/* Сам список */
+.drop-menu {
+  display: none;
+  position: absolute;
+  top: 110%;
+  left: 0;
+  min-width: 200px;
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 8px 0;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  transform: translateY(5px);
+  z-index: 10;
+}
+
+/* Элементы списка */
+.drop-menu li button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 14px;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.drop-menu li button:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+}
+
+.dropdown:hover .drop-menu {
+  display: block;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown:hover .drop-btn {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.layout{display:grid; grid-template-columns: 280px 1fr 360px; gap:var(--gap); margin-top:var(--gap)}
+
+.sidebar{background:linear-gradient(180deg,var(--panel),#0b0b0b); border-radius:var(--radius); padding:14px; display:flex; flex-direction:column; gap:12px; border:1px solid rgba(255,255,255,0.03)}
+.poster img{width:100%; height:auto; display:block; border-radius:8px; object-fit:cover}
+.side-menu{display:flex; flex-direction:column; gap:8px; margin-top:4px}
+.side-btn{background:linear-gradient(90deg,var(--accent-2),#c30a0a); border:none; color:#fff; padding:10px; font-weight:700; border-radius:8px; cursor:pointer}
+.side-btn.link{display:inline-block; text-decoration:none}
+.side-group{display:flex; gap:8px}
+.side-btn.small{padding:8px}
+.side-btn:hover{transform:translateY(-4px); box-shadow:0 12px 30px rgba(0,0,0,0.45)}
+.contact{margin-top:auto; color:var(--muted); display:flex; flex-direction:column; gap:4px; font-size:13px}
+.contact .author{font-weight:700; color:#fff; margin-top:6px}
+
+.main{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px; border-radius:var(--radius); min-height:400px; border:1px solid rgba(255,255,255,0.02); box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+.intro h1{color:var(--accent); margin:0 0 6px 0; text-transform:uppercase}
+.lead{color:var(--muted); margin:0 0 12px 0}
+
+.section{margin-top:18px}
+.section h2{color:var(--accent-2); text-transform:uppercase; margin-bottom:8px}
+.album-list, .songs-grid, .facts{margin:8px 0 0 20px; color:var(--muted)}
+.songs-grid{list-style:none; padding:0; margin:0; display:grid; gap:8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))}
+.songs-grid li{background:rgba(255,255,255,0.01); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.02)}
+
+.filters{display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap}
+.filters label{color:var(--muted); font-size:14px; display:flex; gap:6px; align-items:center}
+.filters select{padding:6px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.04); background:rgba(255,255,255,0.01); color:#fff}
+.small{background:transparent; border:1px solid rgba(255,255,255,0.05); color:var(--muted); padding:6px 10px; border-radius:8px; cursor:pointer}
+
+.video-grid{display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px}
+.video-card{background:rgba(255,255,255,0.01); padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.02)}
+.video-embed{height:200px; border-radius:6px; overflow:hidden; background:#000}
+.video-embed iframe{width:100%; height:100%; border:0; display:block}
+
+.facts li{margin-bottom:6px}
+.quote{margin-top:10px; padding:10px; border-left:4px solid var(--accent); color:var(--muted); background:rgba(255,255,255,0.01); border-radius:6px}
+
+form{display:flex; flex-direction:column; gap:10px}
+label{display:flex; flex-direction:column; gap:6px; color:var(--muted); font-size:14px}
+input[type="text"], select, textarea{padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:rgba(255,255,255,0.01); color:#fff}
+.form-actions{display:flex; gap:8px; align-items:center}
+button.primary{background:linear-gradient(90deg,var(--accent-2),#c30a0a); border:none; padding:10px 14px; border-radius:8px; color:#fff; font-weight:700; cursor:pointer}
+button.muted{background:transparent; border:1px solid rgba(255,255,255,0.04); padding:8px 12px; color:var(--muted); border-radius:8px; cursor:pointer}
+.result{color:var(--accent); margin-top:6px}
+
+.right-panel{background:linear-gradient(180deg,var(--panel),#0b0b0b); border-radius:var(--radius); padding:12px; border:1px solid rgba(255,255,255,0.03)}
+.frame-wrap{display:flex; flex-direction:column; gap:10px; height:100%}
+.frame-header{font-weight:700; color:var(--accent); text-transform:uppercase}
+#rightFrame{width:100%; height:360px; border:0; border-radius:8px; background:#000}
+.frame-actions{display:flex; gap:8px; flex-wrap:wrap}
+
+.footer{margin-top:18px; padding:12px; text-align:center; color:var(--muted)}
+
+@media (max-width:1100px){
+  .layout{grid-template-columns: 1fr; grid-template-rows:auto; }
+  .right-panel{order:3}
+  .sidebar{order:2; flex-direction:row; align-items:flex-start}
+  .side-menu{flex-direction:row; flex-wrap:wrap}
+  .side-btn{flex:1 1 45%}
+  #rightFrame{height:260px}
+}
+@media (max-width:600px){
+  .header{flex-direction:column; align-items:flex-start; gap:8px}
+  .top-nav{overflow:auto; width:100%}
+  .side-btn{padding:8px; font-size:13px}
+  .video-embed{height:180px}
+}
+
+/* Focus styles for keyboard users */
+.show-focus button:focus, .show-focus a:focus, .show-focus input:focus, .show-focus select:focus, .show-focus textarea:focus { outline:3px solid rgba(240,192,0,0.25); outline-offset:2px; border-radius:6px }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header" role="banner">
+      <div class="brand">
+        <span class="logo-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">КИНО</div>
+          <div class="brand-sub"></div>
+        </div>
+      </div>
+
+      <nav class="top-nav" role="navigation" aria-label="Главная навигация">
+        <a href="#home">Главная</a>
+
+        <div class="dropdown">
+          <button class="drop-btn" aria-haspopup="true" aria-expanded="false" data-dropdown="music">Музыка ▾</button>
+          <ul class="drop-menu" data-menu="music" role="menu" aria-label="Музыка">
+            <li role="none"><button role="menuitem" onclick="scrollToId('albums')">Альбомы</button></li>
+            <li role="none"><button role="menuitem" onclick="scrollToId('songs')">Популярные песни</button></li>
+            <li role="none"><button role="menuitem" onclick="scrollToId('live')">Живые выступления</button></li>
+          </ul>
+        </div>
+
+        <div class="dropdown">
+          <button class="drop-btn" aria-haspopup="true" aria-expanded="false" data-dropdown="video">Видео ▾</button>
+          <ul class="drop-menu" data-menu="video" role="menu" aria-label="Видео">
+            <li role="none"><button role="menuitem" onclick="scrollToId('video')">Клипы</button></li>
+            <li role="none"><button role="menuitem" onclick="scrollToId('video')">Концерты</button></li>
+            <li role="none"><button role="menuitem" onclick="scrollToId('video')">Интервью</button></li>
+          </ul>
+        </div>
+
+        <div class="dropdown">
+          <button class="drop-btn" aria-haspopup="true" aria-expanded="false" data-dropdown="info">Инфо ▾</button>
+          <ul class="drop-menu" data-menu="info" role="menu" aria-label="Инфо">
+            <li role="none"><button role="menuitem" onclick="scrollToId('bio')">Биография</button></li>
+            <li role="none"><button role="menuitem" onclick="scrollToId('history')">История</button></li>
+            <li role="none"><button role="menuitem" onclick="scrollToId('facts')">Факты</button></li>
+          </ul>
+        </div>
+
+        <a href="#survey">Опрос</a>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" role="complementary" aria-label="Сайдбар">
+        <div class="poster" aria-hidden="true">
+          <img src="https://avatars.mds.yandex.net/get-entity_search/6276884/1205065759/S600xU_2x"
+               alt="Постер Виктора Цоя">
+        </div>
+
+        <nav class="side-menu" aria-label="Меню разделов">
+          <button class="side-btn" onclick="scrollToId('home')">Главная</button>
+          <button class="side-btn" onclick="scrollToId('bio')">Биография</button>
+          <button class="side-btn" onclick="scrollToId('history')">История</button>
+          <div class="side-group">
+            <button class="side-btn" onclick="scrollToId('albums')">Дискография</button>
+            <button class="side-btn" onclick="scrollToId('songs')">Песни</button>
+          </div>
+          <button class="side-btn" onclick="scrollToId('video')">Видео</button>
+          <a class="side-btn link" href="opros.html">Опрос</a>
+        </nav>
+
+        <div class="contact">
+          <small>© 2025. Все права защищены.</small>
+          <small class="author">Хевизов Дилмурат Муратович</small>
+        </div>
+      </aside>
+
+      <main class="main" id="home" role="main">
+        <section class="intro" id="home">
+          <h1>Группа «КИНО»</h1>
+          <p class="lead">Учебный мультимедийный сайт-портфолио о группе «КИНО» и Викторе Цое — биография, дискография, песни, видео и факты.</p>
+        </section>
+
+        <section id="bio" class="section">
+          <h2>Биография — Виктор Цой</h2>
+          <p>Виктор Робертович Цой (21 июня 1962 — 15 августа 1990) — советский рок-музыкант, лидер группы «Кино». Его музыка и тексты стали голосом поколения 1980-х в СССР.</p>
+        </section>
+
+        <section id="history" class="section">
+          <h2>История группы</h2>
+          <p>Группа сформировалась в Ленинграде в начале 1980-х (ранние названия и составы варьировались). «Кино» стала одной из ключевых групп ленинградского рок-клуба, выпустив ряд альбомов, оказавших большое влияние на русскую рок-сцену.</p>
+        </section>
+
+        <section id="albums" class="section">
+          <h2>Дискография (основные)</h2>
+          <ul class="album-list">
+            <li><strong>1982</strong> — "45" (демозаписи)</li>
+            <li><strong>1983</strong> — "46"</li>
+            <li><strong>1988</strong> — "Группа крови"</li>
+            <li><strong>1989</strong> — "Звезда по имени Солнце"</li>
+            <li><strong>1990</strong> — "Черный альбом" (посмертный сборник)</li>
+          </ul>
+        </section>
+
+        <section id="songs" class="section">
+          <h2>Популярные песни</h2>
+
+          <div class="filters">
+            <label>Фильтр по году:
+              <select id="filter-year">
+                <option value="all">Все годы</option>
+                <option value="1982">1982</option>
+                <option value="1983">1983</option>
+                <option value="1988">1988</option>
+                <option value="1989">1989</option>
+                <option value="1990">1990</option>
+              </select>
+            </label>
+
+            <label>Фильтр по альбому:
+              <select id="filter-album">
+                <option value="all">Все альбомы</option>
+                <option value="45">45 (1982)</option>
+                <option value="46">46 (1983)</option>
+                <option value="gruppa_krovi">Группа крови (1988)</option>
+                <option value="zvezda">Звезда по имени Солнце (1989)</option>
+              </select>
+            </label>
+
+            <button class="small" id="clear-song-filters">Сбросить</button>
+          </div>
+
+          <ul class="songs-grid" id="songs-grid">
+            <li data-year="1988" data-album="gruppa_krovi">Группа крови</li>
+            <li data-year="1989" data-album="zvezda">Звезда по имени Солнце</li>
+            <li data-year="1983" data-album="46">Пачка сигарет</li>
+            <li data-year="1990" data-album="black">Кукушка</li>
+            <li data-year="1988" data-album="gruppa_krovi">Перемен!</li>
+          </ul>
+        </section>
+
+        <section id="video" class="section">
+          <h2>Видео</h2>
+
+          <div class="filters">
+            <label>Показать:
+              <select id="filter-video-type">
+                <option value="all">Все типы</option>
+                <option value="clip">Клипы</option>
+                <option value="live">Концерты</option>
+                <option value="interview">Интервью</option>
+              </select>
+            </label>
+
+            <button class="small" id="clear-video-filters">Сбросить</button>
+          </div>
+
+          <div class="video-grid" id="video-grid">
+            <div class="video-card" data-type="clip">
+              <h4>Звезда по имени Солнце (клип)</h4>
+              <div class="video-embed small">
+                <iframe src="https://www.youtube.com/embed/LO_VEv1wFio" title="Звезда по имени Солнце"></iframe>
+              </div>
+            </div>
+
+            <div class="video-card" data-type="live">
+              <h4>Концертное выступление (пример)</h4>
+              <div class="video-embed small">
+                <iframe src="https://www.youtube.com/embed/LO_VEv1wFio" title="Концерт"></iframe>
+              </div>
+            </div>
+
+            <div class="video-card" data-type="interview">
+              <h4>Интервью (пример)</h4>
+              <div class="video-embed small">
+                <iframe src="https://www.youtube.com/embed/LO_VEv1wFio" title="Интервью"></iframe>
+              </div>
+            </div>
+          </div>
+        </section>
+
+<section id="sliders" class="section">
+  <h2>Слайдеры</h2>
+
+  <!-- 1️⃣ Fade-слайдер (только CSS) -->
+  <div class="slider fade-slider">
+    <div class="slides">
+      <img src="https://avatars.mds.yandex.net/i?id=423d1732e5a0020b763f2082cefd58ae16583ebd-12248382-images-thumbs&n=13" alt="Кино 1">
+      <img src="https://avatars.mds.yandex.net/i?id=991dcda008f76a33d78ceccd235e19e956061585-12446123-images-thumbs&n=13" alt="Кино 2">
+      <img src="https://avatars.mds.yandex.net/i?id=d1b81351e93528397284a16aaf008fd11e237a0e-9844469-images-thumbs&n=13" alt="Кино 3">
+    </div>
+  </div>
+
+  <!-- 2️⃣ JS Smooth Slider -->
+  <div class="slider js-slider">
+    <button class="prev">‹</button>
+    <div class="slides">
+      <img src="https://avatars.mds.yandex.net/i?id=829e054cc3760874d3131b38c2aec2764780b972-5877927-images-thumbs&n=13" alt="Кадр 1">
+      <img src="https://avatars.mds.yandex.net/i?id=c31003c99f9be2aab94476d052ba7c2cf5478e4a-10023671-images-thumbs&n=13" alt="Кадр 2">
+      <img src="https://avatars.mds.yandex.net/i?id=e87293f640085db066beab7b939a1eea0de729c9-9230228-images-thumbs&n=13" alt="Кадр 3">
+      <img src="https://avatars.mds.yandex.net/i?id=d8f4b06111fa376bbf3811907d56e15c688ad1cc-12932370-images-thumbs&n=13" alt="Кадр 4">
+    </div>
+    <button class="next">›</button>
+  </div>
+
+  <!-- 3️⃣ 3D Карусель -->
+  <div class="slider carousel-3d">
+    <div class="carousel">
+      <div class="card"><img src="https://avatars.mds.yandex.net/i?id=a4892e839776751449ab51e64fc45186_l-4749053-images-thumbs&n=13" alt=""></div>
+      <div class="card"><img src="https://simg.marwin.kz/media/catalog/product/cache/8d1771fdd19ec2393e47701ba45e606d/z/9/seasick_steve_only_on_vinyl_lp.jpg" alt=""></div>
+      <div class="card"><img src="https://avatars.mds.yandex.net/i?id=835a28eea724660047ffbdb9a56785091d90039b-9044992-images-thumbs&n=13" alt=""></div>
+      <div class="card"><img src="https://avatars.mds.yandex.net/i?id=5dbf44a23f20809b0853ac6e4a31bca5f87a05c4-8210080-images-thumbs&n=13" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<style>
+/* 🔹 Общие стили для слайдеров */
+.slider {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  margin: 20px 0;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+.slider img {
+  width: 100%;
+  height: 380px;
+  object-fit: cover;
+  display: block;
+}
+
+/* 1️⃣ Fade CSS Slider */
+.fade-slider .slides {
+  position: relative;
+  height: 380px;
+}
+.fade-slider .slides img {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  animation: fadeAnim 12s infinite;
+}
+.fade-slider .slides img:nth-child(1) { animation-delay: 0s; }
+.fade-slider .slides img:nth-child(2) { animation-delay: 4s; }
+.fade-slider .slides img:nth-child(3) { animation-delay: 8s; }
+
+@keyframes fadeAnim {
+  0%, 30% { opacity: 1; }
+  33%, 100% { opacity: 0; }
+}
+
+/* 2️⃣ JS Smooth Slider */
+.js-slider {
+  display: flex;
+  align-items: center;
+}
+.js-slider .slides {
+  display: flex;
+  transition: transform 0.7s ease-in-out;
+}
+.js-slider img {
+  width: 100%;
+  flex-shrink: 0;
+}
+.js-slider button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.4);
+  color: white;
+  border: none;
+  font-size: 30px;
+  cursor: pointer;
+  z-index: 10;
+  width: 40px; height: 60px;
+}
+.js-slider button:hover {
+  background: rgba(0,0,0,0.6);
+}
+.js-slider .prev { left: 10px; }
+.js-slider .next { right: 10px; }
+
+/* 3️⃣ 3D Карусель */
+.carousel-3d {
+  perspective: 1000px;
+  height: 380px;
+}
+.carousel {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: rotate3D 20s infinite linear;
+}
+.carousel .card {
+  position: absolute;
+  width: 60%;
+  left: 20%;
+  transform-origin: center center -300px;
+}
+.carousel .card img {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.carousel .card:nth-child(1){transform:rotateY(0deg) translateZ(300px);}
+.carousel .card:nth-child(2){transform:rotateY(90deg) translateZ(300px);}
+.carousel .card:nth-child(3){transform:rotateY(180deg) translateZ(300px);}
+.carousel .card:nth-child(4){transform:rotateY(270deg) translateZ(300px);}
+@keyframes rotate3D {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+</style>
+
+<script>
+// 2️⃣ JS Smooth Slider Script
+(function(){
+  const slider = document.querySelector('.js-slider');
+  const slides = slider.querySelector('.slides');
+  const imgs = slider.querySelectorAll('img');
+  const total = imgs.length;
+  let index = 0;
+  function showSlide(i){
+    slides.style.transform = `translateX(-${i * 100}%)`;
+  }
+  slider.querySelector('.next').onclick = ()=>{ index=(index+1)%total; showSlide(index); };
+  slider.querySelector('.prev').onclick = ()=>{ index=(index-1+total)%total; showSlide(index); };
+  setInterval(()=>{ index=(index+1)%total; showSlide(index); }, 4000);
+})();
+</script>
+<!-- 🔼 Конец добавленного блока -->
+
+        <section id="facts" class="section">
+          <h2>Факты и цитаты</h2>
+          <ul class="facts">
+            <li>Песня «Перемен!» стала символом общественных настроений.</li>
+            <li>Виктор Цой сыграл главную роль в фильме «Игла» (1988).</li>
+            <li>Атмосфера и тексты «Кино» оказали влияние на поколение 80-х.</li>
+          </ul>
+
+          <blockquote class="quote">«Кино — это состояние души.»</blockquote>
+        </section>
+
+        <section id="survey" class="section">
+          <h2>Опрос</h2>
+          <form id="survey-form" onsubmit="handleSurvey(event)">
+            <label>1. Тебе нравится музыка группы КИНО?
+              <select name="q1" required>
+                <option value="">— выбрать —</option>
+                <option value="yes">Да</option>
+                <option value="no">Нет</option>
+                <option value="sometimes">Иногда</option>
+              </select>
+            </label>
+
+            <label>2. Любимая песня:
+              <input type="text" name="q2" placeholder="Например: Группа крови" required>
+            </label>
+
+            <label>3. Комментарий:
+              <textarea name="q3" rows="3" placeholder="Твой комментарий"></textarea>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" class="primary">Отправить</button>
+              <button type="button" onclick="resetSurvey()" class="muted">Сброс</button>
+            </div>
+
+            <div id="survey-result" aria-live="polite" class="result"></div>
+          </form>
+        </section>
+      </main>
+
+      <aside class="right-panel" role="complementary" aria-label="Панель просмотра">
+        <div class="frame-wrap">
+          <div class="frame-header">Панель просмотра</div>
+          <iframe id="rightFrame" src="about:blank" title="Панель просмотра внешнего контента"></iframe>
+          <div class="frame-actions">
+            <button onclick="openExternal('https://ru.wikipedia.org/wiki/Кино_(группа)')">Открыть Википедию (новая вкладка)</button>
+            <button onclick="loadInFrame('https://www.youtube.com/embed/LO_VEv1wFio')">Показать видео здесь</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer" role="contentinfo">
+      <div>© 2025. Все права защищены. Хевизов Дилмурат Муратович.</div>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.drop-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const key = btn.dataset.dropdown;
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        closeAllDropdowns();
+        if (!expanded) {
+          btn.setAttribute('aria-expanded', 'true');
+          const menu = document.querySelector(`.drop-menu[data-menu="${key}"]`);
+          if (menu) menu.classList.add('open');
+        }
+        e.stopPropagation();
+      });
+    });
+    function closeAllDropdowns() {
+      document.querySelectorAll('.drop-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      document.querySelectorAll('.drop-menu').forEach(m => m.classList.remove('open'));
+    }
+    document.addEventListener('click', () => closeAllDropdowns());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllDropdowns();
+    });
+
+    function scrollToId(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function loadInFrame(src) {
+      const frame = document.getElementById('rightFrame');
+      try {
+        frame.src = src;
+      } catch (e) {
+        window.open(src, '_blank');
+      }
+    }
+    function openExternal(url) {
+      window.open(url, '_blank');
+    }
+
+    const songsGrid = document.getElementById('songs-grid');
+    const filterYear = document.getElementById('filter-year');
+    const filterAlbum = document.getElementById('filter-album');
+    const clearSongFilters = document.getElementById('clear-song-filters');
+
+    function applySongFilters() {
+      const year = filterYear.value;
+      const album = filterAlbum.value;
+      Array.from(songsGrid.children).forEach(li => {
+        const y = li.dataset.year;
+        const a = li.dataset.album;
+        const matchYear = (year === 'all') || (y === year);
+        const matchAlbum = (album === 'all') || (a === album);
+        li.style.display = (matchYear && matchAlbum) ? '' : 'none';
+      });
+    }
+    if (filterYear) filterYear.addEventListener('change', applySongFilters);
+    if (filterAlbum) filterAlbum.addEventListener('change', applySongFilters);
+    if (clearSongFilters) clearSongFilters.addEventListener('click', () => {
+      filterYear.value = 'all';
+      filterAlbum.value = 'all';
+      applySongFilters();
+    });
+
+    const videoGrid = document.getElementById('video-grid');
+    const filterVideoType = document.getElementById('filter-video-type');
+    const clearVideoFilters = document.getElementById('clear-video-filters');
+
+    function applyVideoFilters() {
+      const t = filterVideoType.value;
+      Array.from(videoGrid.children).forEach(card => {
+        const type = card.dataset.type || 'all';
+        card.style.display = (t === 'all' || type === t) ? '' : 'none';
+      });
+    }
+    if (filterVideoType) filterVideoType.addEventListener('change', applyVideoFilters);
+    if (clearVideoFilters) clearVideoFilters.addEventListener('click', () => {
+      filterVideoType.value = 'all';
+      applyVideoFilters();
+    });
+
+    function handleSurvey(e) {
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        q1: form.q1.value,
+        q2: form.q2.value,
+        q3: form.q3.value,
+        time: new Date().toISOString()
+      };
+      const store = JSON.parse(localStorage.getItem('kino-survey') || '[]');
+      store.push(data);
+      localStorage.setItem('kino-survey', JSON.stringify(store));
+      const res = document.getElementById('survey-result');
+      if (res) res.textContent = 'Спасибо! Ответ сохранён (локально).';
+      form.reset();
+    }
+    function resetSurvey() {
+      localStorage.removeItem('kino-survey');
+      const res = document.getElementById('survey-result');
+      if (res) res.textContent = 'Данные опроса очищены.';
+    }
+
+    document.querySelectorAll('.side-btn').forEach(btn => {
+      if (btn.tagName.toLowerCase() === 'a') return;
+      btn.addEventListener('click', () => {
+        const txt = btn.textContent.trim().toLowerCase();
+        if (txt.includes('википедия') || txt.includes('биография')) {
+          openExternal('https://ru.wikipedia.org/wiki/Кино_(группа)');
+        }
+        if (txt.includes('видео') || txt.includes('песни')) {
+          loadInFrame('https://www.youtube.com/embed/LO_VEv1wFio');
+          scrollToId('video');
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') document.documentElement.classList.add('show-focus');
+    });
+  </script>
+</body>
+</html>
